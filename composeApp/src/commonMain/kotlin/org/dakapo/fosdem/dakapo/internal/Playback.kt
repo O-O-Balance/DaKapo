@@ -9,7 +9,7 @@ import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
 import kotlin.coroutines.resume
 
-suspend fun play(buffer: ByteArray, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ, dispatcher: CoroutineDispatcher = Dispatchers.IO, onComplete: suspend () -> Unit) {
+suspend fun play(buffer: ShortArray, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ, dispatcher: CoroutineDispatcher = Dispatchers.IO, onComplete: suspend () -> Unit) {
     coroutineScope {
         launch(dispatcher) {
             playBlocking(buffer = buffer, sampleRateHz = sampleRateHz)
@@ -18,7 +18,7 @@ suspend fun play(buffer: ByteArray, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ, 
     }
 }
 
-suspend fun playAndWait(buffer: ByteArray, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ, dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+suspend fun playAndWait(buffer: ShortArray, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ, dispatcher: CoroutineDispatcher = Dispatchers.IO) {
     coroutineScope {
         suspendCancellableCoroutine { continuation ->
             launch(dispatcher) { playBlocking(buffer = buffer, sampleRateHz = sampleRateHz) }
@@ -27,12 +27,16 @@ suspend fun playAndWait(buffer: ByteArray, sampleRateHz: Int = DEFAULT_SAMPLE_RA
     }
 }
 
-private fun playBlocking(buffer: ByteArray, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ) {
-    val format = AudioFormat(sampleRateHz.toFloat(), 8, 1, true, true)
+private fun playBlocking(buffer: ShortArray, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ) {
+    val byteBuffer = ByteArray(buffer.size * 2) { index ->
+        if (index % 2 == 0) ((buffer[index / 2].toInt() shr 8) and 0xFF).toByte()
+        else (buffer[index / 2].toInt() and 0xFF).toByte()
+    }
+    val format = AudioFormat(sampleRateHz.toFloat(), 16, 1, true, true)
     val line = AudioSystem.getSourceDataLine(format)
     line.open(format)
     line.start()
-    line.write(buffer, 0, buffer.size)
+    line.write(byteBuffer, 0, byteBuffer.size)
     line.drain()
     line.close()
 }

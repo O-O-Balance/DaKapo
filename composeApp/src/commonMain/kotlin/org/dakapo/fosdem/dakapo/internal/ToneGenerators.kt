@@ -7,23 +7,23 @@ import kotlin.time.Duration
 
 interface ToneGenerator {
 
-    fun generate(buffer: ByteArray, frequencyHz: Float, amplitude: Byte = Byte.MAX_VALUE, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ)
+    fun generate(buffer: ShortArray, frequencyHz: Float, amplitude: Short = Short.MAX_VALUE, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ)
 }
 
 abstract class BaseToneGenerator : ToneGenerator {
 
-    override fun generate(buffer: ByteArray, frequencyHz: Float, amplitude: Byte, sampleRateHz: Int) {
+    override fun generate(buffer: ShortArray, frequencyHz: Float, amplitude: Short, sampleRateHz: Int) {
         for (index in buffer.indices) {
             val time = index.toFloat() / sampleRateHz
             buffer[index] = generate(time = time, frequencyHz = frequencyHz, amplitude = amplitude)
         }
     }
 
-    abstract fun generate(time: Float, frequencyHz: Float, amplitude: Byte = Byte.MAX_VALUE): Byte
+    abstract fun generate(time: Float, frequencyHz: Float, amplitude: Short = Short.MAX_VALUE): Short
 }
 
-fun BaseToneGenerator.generate(duration: Duration, frequencyHz: Float, amplitude: Byte = Byte.MAX_VALUE, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ): ByteArray =
-    ByteArray(bufferSize(duration = duration, sampleRateHz = sampleRateHz)) { index ->
+fun BaseToneGenerator.generate(duration: Duration, frequencyHz: Float, amplitude: Short = Short.MAX_VALUE, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ): ShortArray =
+    ShortArray(bufferSize(duration = duration, sampleRateHz = sampleRateHz)) { index ->
         val time = index.toFloat() / sampleRateHz
         generate(time = time, frequencyHz = frequencyHz, amplitude = amplitude)
     }
@@ -33,12 +33,12 @@ fun bufferSize(duration: Duration, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ): 
 
 object SineWaveGenerator : BaseToneGenerator() {
 
-    override fun generate(time: Float, frequencyHz: Float, amplitude: Byte): Byte =
-        (amplitude * sin(2 * PI * frequencyHz * time)).toInt().toByte()
+    override fun generate(time: Float, frequencyHz: Float, amplitude: Short): Short =
+        (amplitude * sin(2 * PI * frequencyHz * time)).toInt().toShort()
 }
 
 object SquareWaveGenerator : BaseToneGenerator() {
 
-    override fun generate(time: Float, frequencyHz: Float, amplitude: Byte): Byte =
-        ((2F * (2F * floor(frequencyHz * time) - floor(2F * frequencyHz * time)) + 1F) * amplitude).toInt().toByte()
+    override fun generate(time: Float, frequencyHz: Float, amplitude: Short): Short =
+        ((2F * (2F * floor(frequencyHz * time) - floor(2F * frequencyHz * time)) + 1F) * amplitude).toInt().toShort()
 }

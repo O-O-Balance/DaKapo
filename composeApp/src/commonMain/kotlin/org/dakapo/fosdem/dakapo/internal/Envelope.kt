@@ -2,7 +2,7 @@ package org.dakapo.fosdem.dakapo.internal
 
 import org.dakapo.fosdem.dakapo.Envelope
 
-fun Envelope.shape(buffer: ByteArray, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ): ByteArray {
+fun Envelope.shape(buffer: ShortArray, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ): ShortArray {
     // All times and durations here are in microseconds
     fun timeAtIndex(index: Int): Long = index * 1_000_000L / sampleRateHz
 
@@ -26,7 +26,7 @@ fun Envelope.shape(buffer: ByteArray, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ
             time <= releaseThreshold -> sustainLevel
             else -> releaseFactor(time)
         }
-        buffer[index] = (buffer[index] * attenuationFactor).toInt().toByte()
+        buffer[index] = (buffer[index] * attenuationFactor).toInt().toShort()
     }
 
     return buffer

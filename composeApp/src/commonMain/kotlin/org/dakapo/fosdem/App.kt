@@ -39,11 +39,11 @@ fun App() = MaterialTheme {
             val envelope =
                 Envelope(attack = 0.3.seconds, decay = 0.1.seconds, sustainLevel = 0.8F, release = 0.2.seconds)
             val buffer = SineWaveGenerator.generate(duration = 2.seconds, frequencyHz = 440F)
-            buffer.clip(100)
+            buffer.clip((Short.MAX_VALUE * 0.8).toInt().toShort())
             envelope.shape(buffer = buffer)
             play(buffer) {
                 SquareWaveGenerator.generate(buffer = buffer, frequencyHz = 440F)
-                buffer.clip(100)
+                buffer.clip((Short.MAX_VALUE * 0.8).toInt().toShort())
                 envelope.shape(buffer = buffer)
                 delay(1.seconds)
                 playAndWait(buffer)
