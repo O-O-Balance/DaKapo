@@ -34,7 +34,7 @@ fun bufferSize(duration: Duration, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ): 
 object SineWaveGenerator : BaseToneGenerator() {
 
     override fun generate(time: Float, frequencyHz: Float, amplitude: Short): Short =
-        (amplitude * sin(2 * PI * frequencyHz * time)).toInt().toShort()
+        generateSineWaveAt(time = time, frequencyHz = frequencyHz, amplitude = amplitude).toInt().toShort()
 }
 
 object SquareWaveGenerator : BaseToneGenerator() {
@@ -42,3 +42,21 @@ object SquareWaveGenerator : BaseToneGenerator() {
     override fun generate(time: Float, frequencyHz: Float, amplitude: Short): Short =
         ((2F * (2F * floor(frequencyHz * time) - floor(2F * frequencyHz * time)) + 1F) * amplitude).toInt().toShort()
 }
+
+class OvertoneGenerator(private val overtoneWeights: List<Float>) : BaseToneGenerator() {
+
+    constructor(overtoneWeights: Iterable<Float>) : this(overtoneWeights.toList())
+
+    override fun generate(time: Float, frequencyHz: Float, amplitude: Short): Short {
+        val combinedAmplitude = overtoneWeights.foldIndexed(
+            generateSineWaveAt(time = time, frequencyHz = frequencyHz, amplitude = 1)
+        ) { index, combinedAmplitude, weight ->
+            combinedAmplitude +
+                generateSineWaveAt(time = time, frequencyHz = frequencyHz * (index + 2), amplitude = weight)
+        }
+        return (combinedAmplitude / (1 + overtoneWeights.sum()) * amplitude).toInt().toShort()
+    }
+}
+
+private fun generateSineWaveAt(time: Float, frequencyHz: Float, amplitude: Number): Double =
+    amplitude.toDouble() * sin(2 * PI * frequencyHz * time)
