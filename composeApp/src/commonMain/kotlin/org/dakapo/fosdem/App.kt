@@ -13,7 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import org.dakapo.fosdem.dakapo.Envelope
-import org.dakapo.fosdem.dakapo.internal.OvertoneGenerator
+import org.dakapo.fosdem.dakapo.internal.WhiteNoiseGenerator
 import org.dakapo.fosdem.dakapo.internal.generate
 import org.dakapo.fosdem.dakapo.internal.playAndWait
 import org.dakapo.fosdem.dakapo.internal.shape
@@ -34,8 +34,7 @@ fun App() = MaterialTheme {
         LaunchedEffect(Unit) {
             val envelope =
                 Envelope(attack = 0.3.seconds, decay = 0.1.seconds, sustainLevel = 0.8F, release = 0.2.seconds)
-            val buffer = OvertoneGenerator(listOf(0.8F, 0.6F, 0.4F, 0.2F))
-                .generate(duration = 2.seconds, frequencyHz = 440F)
+            val buffer = WhiteNoiseGenerator().generate(duration = 2.seconds, frequencyHz = 440F)
             envelope.shape(buffer = buffer)
             playAndWait(buffer)
         }

@@ -3,6 +3,7 @@ package org.dakapo.fosdem.dakapo.internal
 import kotlin.math.PI
 import kotlin.math.floor
 import kotlin.math.sin
+import kotlin.random.Random
 import kotlin.time.Duration
 
 interface ToneGenerator {
@@ -60,3 +61,9 @@ class OvertoneGenerator(private val overtoneWeights: List<Float>) : BaseToneGene
 
 private fun generateSineWaveAt(time: Float, frequencyHz: Float, amplitude: Number): Double =
     amplitude.toDouble() * sin(2 * PI * frequencyHz * time)
+
+class WhiteNoiseGenerator(private val random: Random = Random) : BaseToneGenerator() {
+
+    override fun generate(time: Float, frequencyHz: Float, amplitude: Short): Short =
+        (amplitude * random.nextDouble(-1.0, 1.0)).toInt().toShort()
+}
